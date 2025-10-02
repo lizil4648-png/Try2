@@ -1,0 +1,445 @@
+<!doctype html>
+
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Solo‑Style Tracker</title>
+  <style>
+    /* ===== Base / Theme ===== */
+    :root{
+      --bg1:#0b0320; /* very dark */
+      --bg2:#1a0733; /* dark purple */
+      --accent:#7a4cff; /* bright purple */
+      --glow: 0 0 18px rgba(122,76,255,0.28), inset 0 0 40px rgba(122,76,255,0.06);
+      --card:#0f0620;
+      --glass: rgba(255,255,255,0.03);
+      --muted: #bdb6d9;
+      --glass-border: rgba(255,255,255,0.04);
+      --glass-strong: rgba(255,255,255,0.06);
+      --success: #6ee7b7;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(122,76,255,0.08), transparent),
+                  radial-gradient(1000px 500px at 90% 90%, rgba(58,10,86,0.12), transparent),
+                  linear-gradient(180deg, var(--bg2) 0%, var(--bg1) 100%);
+      color:#e9e6f7;
+      -webkit-font-smoothing:antialiased;
+      padding:28px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      gap:20px;
+    }/* Container */
+.app{
+  width:980px;
+  max-width:98vw;
+  min-height:640px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-radius:14px;
+  box-shadow: 0 8px 40px rgba(2,2,6,0.6), var(--glow);
+  border: 1px solid rgba(255,255,255,0.03);
+  padding:18px;
+  display:grid;
+  grid-template-columns: 260px 1fr;
+  gap:18px;
+}
+
+/* Sidebar */
+.sidebar{
+  padding:14px;
+  border-radius:10px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));
+  border:1px solid var(--glass-border);
+  min-height:580px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.logo{
+  font-weight:700;
+  font-size:18px;
+  letter-spacing:1px;
+  display:flex;align-items:center;gap:10px;
+}
+.logo .dot{width:12px;height:12px;border-radius:50%;background:linear-gradient(90deg,var(--accent),#b08bff);box-shadow:0 0 12px rgba(122,76,255,0.7)}
+
+nav{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.nav-btn{
+  display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;cursor:pointer;border:1px solid transparent;
+  transition: all .18s ease; user-select:none;
+  background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+}
+.nav-btn:hover{transform:translateY(-3px); box-shadow: var(--glow)}
+.nav-btn.active{background:linear-gradient(90deg, rgba(122,76,255,0.08), rgba(255,255,255,0.01));border-color:rgba(122,76,255,0.14)}
+
+.small{font-size:12px;color:var(--muted)}
+
+/* Main area */
+.main{
+  padding:18px;border-radius:10px; background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));border:1px solid var(--glass-border);
+  min-height:580px; display:flex;flex-direction:column;gap:12px;overflow:auto;
+}
+
+/* Header cards */
+.header-row{display:flex;gap:12px}
+.card{flex:1;padding:14px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));border:1px solid var(--glass-border);box-shadow:var(--glow)}
+.stat-number{font-size:28px;font-weight:700}
+
+/* Progress bar */
+.progress-wrap{margin-top:8px;background:linear-gradient(90deg, rgba(255,255,255,0.02), transparent);border-radius:10px;padding:6px;border:1px solid rgba(255,255,255,0.03)}
+.bar{height:12px;border-radius:8px;background:linear-gradient(90deg, rgba(122,76,255,0.25), rgba(122,76,255,0.7));box-shadow:0 4px 14px rgba(122,76,255,0.12) inset}
+
+/* Stat grid */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.stat {padding:10px;border-radius:8px;background:linear-gradient(180deg, rgba(255,255,255,0.015), transparent);border:1px solid rgba(255,255,255,0.02);text-align:center}
+.stat h4{margin:4px 0 0;font-size:13px;color:var(--muted)}
+
+/* Tasks / Checklist */
+.checklist{display:flex;flex-direction:column;gap:8px}
+.task{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;background:linear-gradient(90deg, rgba(255,255,255,0.01), transparent);border:1px solid rgba(255,255,255,0.02)}
+.task input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.task .label{font-weight:600}
+.task .meta{margin-left:auto;font-size:12px;color:var(--muted)}
+
+/* Namaz page */
+.namaz-counter{display:flex;align-items:center;gap:12px}
+.pill{padding:6px 10px;border-radius:999px;border:1px solid var(--glass-border);background:var(--glass);font-weight:600}
+
+/* Controls */
+.controls{display:flex;gap:8px;align-items:center}
+.btn{padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);cursor:pointer}
+.btn.ghost{background:transparent}
+
+/* footer small */
+.muted-center{color:var(--muted);font-size:13px;text-align:center;margin-top:8px}
+
+@media (max-width:860px){
+  .app{grid-template-columns:1fr;}
+  .sidebar{order:2}
+  .main{order:1}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+}
+/* small decorative glow around page edges */
+.edge-glow{position:fixed;inset:0;pointer-events:none;mix-blend-mode:screen}
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo"><span class="dot"></span>Solo‑Tracker</div>
+      <div class="small">Атмосфера: Solo Leveling — тёмно‑фиолетовая с подсветкой</div><nav>
+    <div class="nav-btn active" data-route="home">🏠 Главная</div>
+    <div class="nav-btn" data-route="tasks">📝 Задания</div>
+    <div class="nav-btn" data-route="namaz">🕌 Намазы</div>
+  </nav>
+
+  <div style="flex:1"></div>
+
+  <div class="small">Данные сохраняются в вашем браузере (localStorage).</div>
+  <div class="small">Если хочешь — могу разнести файл на index.html + style.css + script.js.</div>
+</aside>
+
+<main class="main" id="app">
+  <!-- HOME -->
+  <section id="page-home" class="page" style="display:block">
+    <div class="header-row">
+      <div class="card" style="max-width:320px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div>
+            <div class="small">Уровень</div>
+            <div class="stat-number" id="level-num">1</div>
+          </div>
+          <div style="flex:1">
+            <div class="small">Прогресс к следующему уровню</div>
+            <div class="progress-wrap"><div id="bar" class="bar" style="width:0%"></div></div>
+            <div class="small" style="margin-top:6px"><span id="progress-text">0</span>/50</div>
+          </div>
+        </div>
+        <div style="margin-top:10px" class="muted-center">Каждое задание = <strong>+0.5</strong> к статам. 50 → повышение уровня.</div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="small">Общие статы</div>
+            <div class="stat-number" id="total-stats">0</div>
+          </div>
+          <div class="controls">
+            <button class="btn" id="exportBtn">Экспорт</button>
+            <button class="btn ghost" id="resetBtn">Сброс</button>
+          </div>
+        </div>
+        <div class="stat-grid" style="margin-top:12px">
+          <div class="stat"><div id="stat-strength" style="font-size:20px;font-weight:700">0</div><h4>Сила</h4></div>
+          <div class="stat"><div id="stat-agility" style="font-size:20px;font-weight:700">0</div><h4>Ловкость</h4></div>
+          <div class="stat"><div id="stat-intellect" style="font-size:20px;font-weight:700">0</div><h4>Интеллект</h4></div>
+          <div class="stat"><div id="stat-faith" style="font-size:20px;font-weight:700">0</div><h4>Вера</h4></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3 style="margin:0 0 8px 0">Статистика действий</h3>
+      <div id="activity-log" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto"></div>
+    </div>
+  </section>
+
+  <!-- TASKS -->
+  <section id="page-tasks" class="page" style="display:none">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <h3 style="margin:0">Задания (чеклист)</h3>
+          <div class="small">При выполнении задания +0.5 к соответствующему стату.</div>
+        </div>
+        <div>
+          <button class="btn" id="clearTasks">Очистить всё</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px" class="checklist" id="tasks-list"></div>
+    </div>
+  </section>
+
+  <!-- NAMAZ -->
+  <section id="page-namaz" class="page" style="display:none">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <h3 style="margin:0">Намазы — счётчик дней</h3>
+          <div class="small">Когда все 6 намазов отмечены — минусуется 1 день из 620.</div>
+        </div>
+        <div class="namaz-counter">
+          <div class="pill">Осталось дней: <strong id="days-left">620</strong></div>
+          <button class="btn" id="resetDays">Сброс дней</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px" class="checklist" id="namaz-list"></div>
+    </div>
+  </section>
+
+</main>
+
+  </div>  <script>
+    /* ===== DATA MODEL & STORAGE ===== */
+    const DEFAULT = {
+      level:1,
+      progress:0, // 0..50 progress to next level
+      totalStats:0,
+      stats:{strength:0,agility:0,intellect:0,faith:0},
+      log:[],
+      tasks:{} ,
+      namaz:{ days:620, checks:{} }
+    };
+
+    const TASKS = [
+      {id:'fajr', title:'Фаджр', stat:'faith'},
+      {id:'zuhr', title:'Зухр', stat:'faith'},
+      {id:'asr', title:'Аср', stat:'faith'},
+      {id:'maghrib', title:'Магриб', stat:'faith'},
+      {id:'isha', title:'Иша', stat:'faith'},
+      {id:'post', title:'Пост', stat:'faith'},
+      {id:'math', title:'Математика', stat:'intellect'},
+      {id:'english', title:'Английский', stat:'intellect'},
+      {id:'training', title:'Тренировка', stat:'strength'},
+      {id:'reading', title:'Чтение', stat:'intellect'},
+      {id:'quran', title:'Коран', stat:'faith'}
+    ];
+
+    const NAMAZ = [
+      {id:'fajr_n', title:'Фаджр'},
+      {id:'zuhr_n', title:'Зухр'},
+      {id:'asr_n', title:'Аср'},
+      {id:'maghrib_n', title:'Магриб'},
+      {id:'isha_n', title:'Иша'},
+      {id:'witr_n', title:'Уитр'}
+    ];
+
+    function load(){
+      try{
+        const raw = localStorage.getItem('solo_tracker_v1');
+        if(!raw) return JSON.parse(JSON.stringify(DEFAULT));
+        const parsed = JSON.parse(raw);
+        // ensure keys exist
+        return Object.assign(JSON.parse(JSON.stringify(DEFAULT)), parsed);
+      }catch(e){console.warn(e);return JSON.parse(JSON.stringify(DEFAULT));}
+    }
+    function save(){ localStorage.setItem('solo_tracker_v1', JSON.stringify(state)); }
+
+    let state = load();
+
+    /* ===== UI Helpers ===== */
+    const el = (sel)=>document.querySelector(sel);
+    const els = (sel)=>Array.from(document.querySelectorAll(sel));
+
+    function formatNum(n){ return (Math.round(n*10)/10).toFixed((n%1===0)?0:1); }
+
+    /* ===== ROUTING (simple) ===== */
+    function setRoute(r){
+      els('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.route===r));
+      els('.page').forEach(p=>p.style.display='none');
+      document.getElementById('page-'+r).style.display='block';
+    }
+    els('.nav-btn').forEach(b=>b.addEventListener('click',()=>setRoute(b.dataset.route)));
+
+    /* ===== Renderers ===== */
+    function renderHome(){
+      el('#level-num').textContent = state.level;
+      el('#bar').style.width = Math.min(100, (state.progress/50)*100) + '%';
+      el('#progress-text').textContent = formatNum(state.progress);
+      el('#total-stats').textContent = formatNum(state.totalStats);
+      el('#stat-strength').textContent = formatNum(state.stats.strength);
+      el('#stat-agility').textContent = formatNum(state.stats.agility);
+      el('#stat-intellect').textContent = formatNum(state.stats.intellect);
+      el('#stat-faith').textContent = formatNum(state.stats.faith);
+
+      const logWrap = el('#activity-log'); logWrap.innerHTML='';
+      const last = state.log.slice().reverse();
+      if(last.length===0) logWrap.innerHTML='<div class="small">Пока нет действий.</div>';
+      last.slice(0,60).forEach(it=>{
+        const d = document.createElement('div');
+        d.className='small';
+        d.textContent = `${it.time} — ${it.msg}`;
+        logWrap.appendChild(d);
+      });
+    }
+
+    function renderTasks(){
+      const wrap = el('#tasks-list'); wrap.innerHTML='';
+      TASKS.forEach(t=>{
+        const div = document.createElement('div'); div.className='task';
+        const checkbox = document.createElement('input'); checkbox.type='checkbox'; checkbox.id='task_'+t.id;
+        checkbox.checked = !!state.tasks[t.id];
+        const label = document.createElement('div'); label.className='label'; label.textContent=t.title;
+        const meta = document.createElement('div'); meta.className='meta'; meta.textContent = t.stat;
+        checkbox.addEventListener('change', ()=> onTaskToggle(t, checkbox.checked));
+        div.appendChild(checkbox); div.appendChild(label); div.appendChild(meta);
+        wrap.appendChild(div);
+      });
+    }
+
+    function renderNamaz(){
+      const wrap = el('#namaz-list'); wrap.innerHTML='';
+      NAMAZ.forEach(n=>{
+        const div = document.createElement('div'); div.className='task';
+        const checkbox = document.createElement('input'); checkbox.type='checkbox'; checkbox.id='namaz_'+n.id;
+        checkbox.checked = !!state.namaz.checks[n.id];
+        const label = document.createElement('div'); label.className='label'; label.textContent=n.title;
+        const meta = document.createElement('div'); meta.className='meta'; meta.textContent='намаз';
+        checkbox.addEventListener('change', ()=> onNamazToggle(n, checkbox.checked));
+        div.appendChild(checkbox); div.appendChild(label); div.appendChild(meta);
+        wrap.appendChild(div);
+      });
+      el('#days-left').textContent = state.namaz.days;
+    }
+
+    /* ===== Actions ===== */
+    function addLog(msg){
+      const now = new Date();
+      const time = now.toLocaleString();
+      state.log.push({time,msg});
+      if(state.log.length>500) state.log.shift();
+    }
+
+    function onTaskToggle(task, checked){
+      // only grant points when checked true (not on uncheck)
+      if(checked){
+        state.tasks[task.id] = true;
+        // +0.5 to appropriate stat
+        const delta = 0.5;
+        state.stats[task.stat] = round1(state.stats[task.stat] + delta);
+        state.totalStats = round1(state.totalStats + delta);
+        state.progress = round1(state.progress + delta);
+        addLog(`${task.title} отмечено: +${delta} к ${task.stat}`);
+        checkLevelUp();
+      } else {
+        // if user unchecks — we DON'T remove given stat (to avoid exploits). But we record action.
+        delete state.tasks[task.id];
+        addLog(`${task.title} снято`);
+      }
+      save(); renderHome(); renderTasks();
+    }
+
+    function checkLevelUp(){
+      if(state.progress >= 50){
+        const gained = Math.floor(state.progress / 50);
+        state.level += gained;
+        state.progress = round1(state.progress - gained*50);
+        addLog(`Уровень повышен на ${gained}! Сейчас уровень ${state.level}`);
+      }
+    }
+
+    function onNamazToggle(nam, checked){
+      if(checked){
+        state.namaz.checks[nam.id] = true;
+        addLog(`${nam.title} отмечен (намаз)`);
+      } else {
+        delete state.namaz.checks[nam.id];
+        addLog(`${nam.title} снят (намаз)`);
+      }
+      // if all six checked -> reduce days by 1 and clear checks
+      const all = NAMAZ.every(x=>state.namaz.checks[x.id]);
+      if(all){
+        state.namaz.days = Math.max(0, state.namaz.days - 1);
+        state.namaz.checks = {};
+        addLog(`Все 6 намазов завершены — вычтен 1 день. Осталось ${state.namaz.days}`);
+        // uncheck inputs in UI
+        setTimeout(()=>{ renderNamaz(); }, 60);
+      }
+      save(); renderHome(); renderNamaz();
+    }
+
+    /* ===== Utils ===== */
+    function round1(x){ return Math.round(x*10)/10; }
+
+    /* ===== Buttons ===== */
+    el('#clearTasks').addEventListener('click', ()=>{
+      if(confirm('Очистить отметки задач? Это не удалит присвоенные ранее статы.')){
+        state.tasks = {};
+        addLog('Все задания сняты (чеклист очищен)');
+        save(); renderTasks(); renderHome();
+      }
+    });
+
+    el('#resetBtn').addEventListener('click', ()=>{
+      if(confirm('Полный сброс всех данных? Это действие необратимо.')){
+        state = JSON.parse(JSON.stringify(DEFAULT)); save(); renderAll();
+      }
+    });
+
+    el('#resetDays').addEventListener('click', ()=>{
+      if(confirm('Сбросить счётчик дней (установить 620)?')){
+        state.namaz.days = 620; state.namaz.checks = {}; addLog('Дни сброшены до 620'); save(); renderNamaz(); renderHome();
+      }
+    });
+
+    el('#exportBtn').addEventListener('click', ()=>{
+      const data = JSON.stringify(state, null, 2);
+      const blob = new Blob([data], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'solo_tracker_export.json'; a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    /* ===== Namaz checks handler: ensure decrement only once per full set ===== */
+    // Already handled by checking all when toggling.
+
+    /* ===== Initial render ===== */
+    function renderAll(){ renderHome(); renderTasks(); renderNamaz(); }
+    renderAll();
+
+    /* ===== Extras: persist periodically ===== */
+    window.addEventListener('beforeunload', ()=> save());
+
+    // small helper: keep UI synced if data changed elsewhere
+    setInterval(()=>{ /* no-op but could be used to autosync */ }, 2000);
+
+  </script></body>
+  </html>
